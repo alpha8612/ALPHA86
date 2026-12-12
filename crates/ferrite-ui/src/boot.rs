@@ -1,6 +1,6 @@
 use crate::assets::*;
 use crate::bootanim::WINDINGS;
-use crate::gfx::{Align, LINE, RED, SUB, TEXT};
+use crate::gfx::{Align, Gfx, LINE, RED, SUB, TEXT};
 use crate::panel::Panel;
 use crate::text::Buf;
 use crate::v;
