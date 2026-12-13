@@ -97,6 +97,9 @@ pub mod xb;
 /// Shown on the boot screen and in the link's hello.
 pub const VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 
+/// The full identity shown on ALPHA86 boot and About screens.
+pub const BUILD_VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"), " ", env!("FERRITE_BUILD"));
+
 /// The build (SELF-5): the git commit, short, "+" when built from uncommitted changes (build.rs).
 pub const BUILD: &str = env!("FERRITE_BUILD");
 

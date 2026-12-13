@@ -20,7 +20,7 @@ use ferrite_app::App;
 use ferrite_core::chipid;
 use ferrite_core::keys;
 use ferrite_core::msg::{Device, LiveAll, RadioCmd};
-use ferrite_core::VERSION;
+use ferrite_core::{BUILD_VERSION, VERSION};
 use ferrite_ui::boot::{self, BootInfo, Check, State};
 use ferrite_ui::gfx::BG;
 
@@ -407,7 +407,7 @@ pub async fn task() {
             }
         }
         let info = BootInfo {
-            version: VERSION,
+            version: BUILD_VERSION,
             callsign: set.boot_callsign(),
             line: set.boot_line(),
             owner: set.boot_owner(),
@@ -461,7 +461,7 @@ pub async fn task() {
     }
     if checks.iter().any(|c| c.state == State::Fail) {
         // The failed check stays on screen until a key.
-        boot::draw(&mut lcd, &BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &checks, note: None });
+        boot::draw(&mut lcd, &BootInfo { version: BUILD_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &checks, note: None });
         while !matches!(INPUT.receive().await, Input::Key(keypad::Event::Press(_))) {}
     }
 
@@ -504,7 +504,7 @@ pub async fn task() {
                     let failed = checks.iter().any(|c| c.state == State::Fail);
                     let owner = if failed { None } else { set.boot_owner() };
                     let note = Some(b"Installing SSB patch".as_slice());
-                    boot::update(&mut lcd, &BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner, checks: &checks, note });
+                    boot::update(&mut lcd, &BootInfo { version: BUILD_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner, checks: &checks, note });
                     install.await
                 }
             };

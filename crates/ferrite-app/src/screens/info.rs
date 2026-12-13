@@ -114,7 +114,7 @@ fn volts(b: &mut Buf<40>, mv: u16) {
 
 /// SELF-5.1 (decisions 466, 518): the version row's label, "Unofficial" on any build but an official release's
 /// (short, so a dirty build's long version fits beside it: #309).
-const VERSION_LABEL: &str = if ferrite_core::OFFICIAL { "Version" } else { "Unofficial" };
+const VERSION_LABEL: &str = "ALPHA86";
 
 const ABOUT: [InfoRow; 9] = [
     // SELF-5: version and build (the git commit; "+" built from uncommitted changes); SELF-5.1: amber when unofficial.

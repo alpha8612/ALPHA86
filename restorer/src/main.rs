@@ -181,7 +181,7 @@ fn power_off(why: &[u8]) -> ! {
 // ---- the restore ----
 
 fn screen(lcd: &mut screen::Screen, note: &[u8]) {
-    let b = BootInfo { version: ferrite_core::VERSION, callsign: None, line: Some(b"Back to stock"), owner: None, checks: &[], note: Some(note) };
+    let b = BootInfo { version: ferrite_core::BUILD_VERSION, callsign: None, line: Some(b"Back to stock"), owner: None, checks: &[], note: Some(note) };
     boot::draw(lcd, &b);
 }
 

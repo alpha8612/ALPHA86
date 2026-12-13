@@ -480,7 +480,7 @@ impl SimCore {
         let set = *self.app.settings();
         ferrite_ui::theme::set(set.theme); // the boot screen in the saved theme (0 7 1)
         ferrite_ui::theme::set_color(set.theme_color);
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: set.boot_owner(), checks: &CHECKS, note: None };
+        let info = BootInfo { version: ferrite_core::BUILD_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: set.boot_owner(), checks: &CHECKS, note: None };
         // BOOT-18: the logo screen animates as on the radio (no sound: the simulator has no DAC).
         self.boot_anim = !boot::shows_card(&info);
         if self.boot_anim {
@@ -494,7 +494,7 @@ impl SimCore {
     fn boot_frame(&mut self) {
         let t = self.now.saturating_sub(self.boot_end.saturating_sub(BOOT_MS));
         let set = *self.app.settings();
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: set.boot_owner(), checks: &CHECKS, note: None };
+        let info = BootInfo { version: ferrite_core::BUILD_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: set.boot_owner(), checks: &CHECKS, note: None };
         boot::frame(&mut self.lcd, &info, t);
         self.boot_anim = t < boot::ANIM_MS;
     }

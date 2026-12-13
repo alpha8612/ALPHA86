@@ -10,7 +10,7 @@ use crate::store::{self, Store};
 use embassy_time::Timer;
 use ferrite_core::link::{self as wire, msg, Status, MAX_PAYLOAD, MAX_WIRE};
 use ferrite_app::lights::{xfer_flash, XFER_LINGER_MS};
-use ferrite_core::VERSION;
+use ferrite_core::{BUILD_VERSION, VERSION};
 use ferrite_store::restore::{serve, start, After};
 use ferrite_ui::boot::{self, BootInfo};
 use ferrite_ui::panel::Panel;
@@ -22,7 +22,7 @@ fn now_ms() -> u32 {
 fn screen(lcd: &mut impl Panel, note: &[u8]) {
     // The line holds about 24 characters in its font ("Back to stock: keep the cable in" was cut, Nov 16, 2026):
     // the cable goes in the status line below.
-    let b = BootInfo { version: VERSION, callsign: None, line: Some(b"Back to stock"), owner: None, checks: &[], note: Some(note) };
+    let b = BootInfo { version: BUILD_VERSION, callsign: None, line: Some(b"Back to stock"), owner: None, checks: &[], note: Some(note) };
     boot::draw(lcd, &b);
 }
 
