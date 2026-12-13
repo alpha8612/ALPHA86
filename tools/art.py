@@ -4,8 +4,9 @@ Every shape is a function draw(d, n) that draws white on an n x n Pillow "L" ima
 at 8x and scales down, then quantises to 4 bits, which is what the firmware stores.
 """
 import math
+import os
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 
 def mask(size, draw_fn):
@@ -28,6 +29,41 @@ def toroid_wind(d, n):
         a = math.radians(-225 + i * 270 / 13)
         d.line([((60 + 24 * math.cos(a)) * k, (60 + 24 * math.sin(a)) * k),
                 ((60 + 52 * math.cos(a)) * k, (60 + 52 * math.sin(a)) * k)], fill=255, width=max(1, int(5 * k)))
+
+
+def alpha86_card(d, n):
+    k = n / 112
+    d.rounded_rectangle([8 * k, 2 * k, 104 * k, 110 * k], radius=8 * k, fill=255)
+
+
+def alpha86_ace(d, n):
+    k = n / 112
+
+    # Keep the boot animation's 14-stage fill readable around the ace.
+    for i in range(14):
+        a = math.radians(-225 + i * 270 / 13)
+        d.line([((56 + 22 * math.cos(a)) * k, (56 + 22 * math.sin(a)) * k),
+                ((56 + 50 * math.cos(a)) * k, (56 + 50 * math.sin(a)) * k)],
+               fill=255, width=max(1, int(2 * k)))
+
+    # Spade: two lobes, a pointed lower body, and a small stem.
+    d.ellipse([31 * k, 21 * k, 58 * k, 49 * k], fill=255)
+    d.ellipse([54 * k, 21 * k, 81 * k, 49 * k], fill=255)
+    d.polygon([(56 * k, 24 * k), (86 * k, 67 * k), (56 * k, 82 * k),
+               (26 * k, 67 * k)], fill=255)
+    d.polygon([(50 * k, 72 * k), (62 * k, 72 * k), (67 * k, 96 * k),
+               (45 * k, 96 * k)], fill=255)
+
+    try:
+        font_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fonts",
+                                 "BarlowSemiCondensed-SemiBold.ttf")
+        font = ImageFont.truetype(font_path, int(11 * k))
+    except (OSError, NameError):
+        font = ImageFont.load_default()
+
+    text = "ALPHA86"
+    box = d.textbbox((0, 0), text, font=font)
+    d.text(((n - (box[2] - box[0])) / 2, 91 * k), text, fill=255, font=font)
 
 
 def check(d, n):

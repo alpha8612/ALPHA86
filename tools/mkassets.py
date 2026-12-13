@@ -29,7 +29,7 @@ TEXT = ASCII + "\u00b7\u00b0\u00b1"  # the middle dot separates values ("VFO · 
 NAME = "".join(sorted(set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -./_#+&()'!")))
 NAME_GPS = NAME + '"\u00b0'
 DIG = " -.0123456789"  # frequencies
-WORDMARK = " EFIRT"
+WORDMARK = " AEFHILPRT68"
 
 # Characters the font files lack, drawn from tools/art.py at the font's cap height, centred in its advance; only
 # in the fonts named (they cost flash in every font they are in). ★ marks a zone's priority channel (decision 157).
@@ -60,7 +60,7 @@ FONT_LIST = [  # name, file, px, chars, tabular, use
     ("dig_28", NUM, 28, DIG, True, "active slot last digits"),
     ("dig_26", NUM, 26, DIG, True, "watched slot frequency"),
     ("dig_17", NUM, 17, DIG, True, "watched slot last digits"),
-    ("word_40", WORD, 40, WORDMARK, False, "FERRITE wordmark, boot screen"),
+    ("word_40", WORD, 40, WORDMARK, False, "ALPHA86 wordmark, boot screen"),
 ]
 # The big fonts, run-length encoded (as the logo; font4.rs decodes a glyph's rows in turn): 6.2 KB smaller. The 12
 # and 15 px fonts stay plain: their glyphs are mostly literal pixels and would grow (size review, Oct 20, 2026).
@@ -68,7 +68,7 @@ RLE_FONTS = ("name_26", "name_22", "dig_46", "dig_28", "word_40")
 # The channel-name fonts' pixels are an SPI part on the radio (ferrite#463, ferrite-ui names.rs), in this order.
 SPI_FONTS = ("name_26", "name_22")
 MASK_LIST = [  # name, size, shape, run-length encoded
-    ("logo112_ring", 112, art.toroid_ring, True), ("logo112_wind", 112, art.toroid_wind, True),
+    ("logo112_ring", 112, art.alpha86_card, True), ("logo112_wind", 112, art.alpha86_ace, True),
     ("icon_lock", 14, art.lock, False), ("icon_gps", 12, art.gps, False), ("icon_bt", 11, art.bt, False),
 ]
 
