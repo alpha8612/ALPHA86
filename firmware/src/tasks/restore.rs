@@ -10,7 +10,7 @@ use crate::store::{self, Store};
 use embassy_time::Timer;
 use ferrite_core::link::{self as wire, msg, Status, MAX_PAYLOAD, MAX_WIRE};
 use ferrite_app::lights::{xfer_flash, XFER_LINGER_MS};
-use ferrite_core::{BUILD_VERSION, VERSION};
+use ferrite_core::BUILD_VERSION;
 use ferrite_store::restore::{serve, start, After};
 use ferrite_ui::boot::{self, BootInfo};
 use ferrite_ui::panel::Panel;

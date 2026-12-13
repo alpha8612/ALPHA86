@@ -25,7 +25,6 @@ use ferrite_app::{App, Screen as AppScreen};
 use ferrite_core::freq;
 use ferrite_core::keys::Key;
 use ferrite_core::msg::{Device, GpsState};
-use ferrite_core::VERSION;
 use ferrite_ui::boot::{self, BootInfo, Check, State};
 use ferrite_ui::fb::FrameBuffer;
 use ferrite_app::term::{cmd, Sink};

@@ -1,0 +1,49 @@
+name: Sync Ferrite upstream
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ALPHA86
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge upstream main and open update PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add ferrite-upstream https://github.com/FerriteFW/ferrite.git
+          git fetch ferrite-upstream main
+
+          if git merge-base --is-ancestor ferrite-upstream/main HEAD; then
+            echo "ALPHA86 already contains Ferrite upstream main."
+            exit 0
+          fi
+
+          git merge --no-edit ferrite-upstream/main
+          git push --force origin HEAD:refs/heads/automation/ferrite-upstream-sync
+
+          body="Automated merge of [Ferrite upstream main](https://github.com/FerriteFW/ferrite/commits/main). Review the firmware tests and confirm the ALPHA86 boot logo, branding, and behavior before merging. This PR is not merged automatically."
+          pr=$(gh pr list --state open --head automation/ferrite-upstream-sync --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "Sync Ferrite upstream main" --body "$body"
+          else
+            gh pr create \
+              --base main \
+              --head automation/ferrite-upstream-sync \
+              --title "Sync Ferrite upstream main" \
+              --body "$body"
+          fi

@@ -4,6 +4,8 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 env:
@@ -18,10 +20,6 @@ jobs:
       - name: Checkout ALPHA86
         uses: actions/checkout@v4
 
-      - name: Apply ALPHA86 Branding
-        run: |
-          sed -i 's/b"FERRITE"/b"ALPHA86"/g' crates/ferrite-ui/src/boot.rs
-
       - name: Install Build Dependencies
         run: |
           sudo apt-get update -q
@@ -35,6 +33,9 @@ jobs:
       - name: Run Size Limit Check (948 KB Cap)
         run: |
           python3 -m unittest discover -s tools/tests -p test_size_limit.py
+
+      - name: Run Tests
+        run: cargo test --workspace --quiet
 
       - name: Build ALPHA86 Firmware Images
         run: |

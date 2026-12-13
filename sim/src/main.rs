@@ -6,7 +6,6 @@
 
 use ferrite_app::App;
 use ferrite_core::keys::Key;
-use ferrite_core::VERSION;
 use ferrite_ui::boot::{self, BootInfo, Check, State};
 use ferrite_ui::fb::FrameBuffer;
 use ferrite_ui::panel::{H, W};
