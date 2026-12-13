@@ -6,7 +6,7 @@ at 8x and scales down, then quantises to 4 bits, which is what the firmware stor
 import math
 import os
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 
 def mask(size, draw_fn):
@@ -33,37 +33,31 @@ def toroid_wind(d, n):
 
 def alpha86_card(d, n):
     k = n / 112
-    d.rounded_rectangle([8 * k, 2 * k, 104 * k, 110 * k], radius=8 * k, fill=255)
+    d.rounded_rectangle([8 * k, 2 * k, 104 * k, 110 * k], radius=8 * k, outline=255,
+                        width=max(1, int(2 * k)))
 
 
 def alpha86_ace(d, n):
     k = n / 112
-
-    # Keep the boot animation's 14-stage fill readable around the ace.
-    for i in range(14):
-        a = math.radians(-225 + i * 270 / 13)
-        d.line([((56 + 22 * math.cos(a)) * k, (56 + 22 * math.sin(a)) * k),
-                ((56 + 50 * math.cos(a)) * k, (56 + 50 * math.sin(a)) * k)],
-               fill=255, width=max(1, int(2 * k)))
-
-    # Spade: two lobes, a pointed lower body, and a small stem.
-    d.ellipse([31 * k, 21 * k, 58 * k, 49 * k], fill=255)
-    d.ellipse([54 * k, 21 * k, 81 * k, 49 * k], fill=255)
-    d.polygon([(56 * k, 24 * k), (86 * k, 67 * k), (56 * k, 82 * k),
-               (26 * k, 67 * k)], fill=255)
-    d.polygon([(50 * k, 72 * k), (62 * k, 72 * k), (67 * k, 96 * k),
-               (45 * k, 96 * k)], fill=255)
-
-    try:
-        font_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fonts",
-                                 "BarlowSemiCondensed-SemiBold.ttf")
-        font = ImageFont.truetype(font_path, int(11 * k))
-    except (OSError, NameError):
-        font = ImageFont.load_default()
-
-    text = "ALPHA86"
-    box = d.textbbox((0, 0), text, font=font)
-    d.text(((n - (box[2] - box[0])) / 2, 91 * k), text, fill=255, font=font)
+    source = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "logo",
+                          "alpha86-ace-card.jpeg")
+    image = Image.open(source).convert("RGB")
+    pixels = image.load()
+    green = Image.new("1", image.size, 0)
+    green_pixels = green.load()
+    xs = []
+    ys = []
+    for y in range(image.height):
+        for x in range(image.width):
+            r, g, b = pixels[x, y]
+            if g - r > 45 and g - b > 20 and g > 80:
+                green_pixels[x, y] = 1
+                xs.append(x)
+                ys.append(y)
+    if xs:
+        green = green.crop((min(xs), min(ys), max(xs) + 1, max(ys) + 1))
+        green = green.resize((n, n), Image.Resampling.LANCZOS)
+        d.bitmap((0, 0), green, fill=255)
 
 
 def check(d, n):
