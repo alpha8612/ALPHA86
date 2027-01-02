@@ -1,0 +1,100 @@
+name: Check Ferrite release
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ferrite-release-update
+  cancel-in-progress: false
+
+jobs:
+  propose-upstream-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Find the latest Ferrite release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh api repos/FerriteFW/ferrite/releases/latest --jq .tag_name)"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected Ferrite release tag: $tag"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether the release is already included
+        id: compare
+        env:
+          UPSTREAM_TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          set -euo pipefail
+          upstream_ref="refs/tags/upstream/$UPSTREAM_TAG"
+          git fetch https://github.com/FerriteFW/ferrite.git "refs/tags/$UPSTREAM_TAG:$upstream_ref"
+          if git merge-base --is-ancestor "$upstream_ref" HEAD; then
+            echo "needs_sync=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_sync=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open a review PR for the upstream release
+        if: steps.compare.outputs.needs_sync == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_TAG: ${{ steps.latest.outputs.tag }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          branch="ferrite-release-$UPSTREAM_TAG"
+
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            pr_number="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"
+            if [[ -n "$pr_number" ]]; then
+              echo "::notice::Upstream update PR #$pr_number is already open."
+              exit 0
+            fi
+            echo "::error::Branch $branch already exists without an open PR; review it or delete it before retrying."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          if ! git merge --no-edit --no-ff "refs/tags/upstream/$UPSTREAM_TAG"; then
+            echo "::error::Ferrite $UPSTREAM_TAG conflicts with this fork. Resolve the merge manually."
+            git merge --abort
+            exit 1
+          fi
+          git push origin "$branch"
+
+          cat > "$RUNNER_TEMP/pull-request.md" <<EOF
+          ## What and why
+
+          Merge the official Ferrite release \`$UPSTREAM_TAG\` into ALPHA86 so the fork can be reviewed against upstream.
+
+          ## Tested
+
+          This workflow checked the release tag and that it can be merged. It did not build or publish firmware; review the merge and run the project's tests/build before installing.
+
+          ## Contributor agreement
+
+          - [ ] I have read [CLA.md](https://github.com/FerriteFW/ferrite/blob/main/CLA.md) and agree to it for this and all my contributions to the project. My name (or the name I'm credited under) for \`CLA-SIGNED.md\`: _Complete this as appropriate; the workflow does not attest for you._
+          EOF
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base "$BASE_BRANCH" \
+            --head "$branch" \
+            --title "Update Ferrite upstream to $UPSTREAM_TAG" \
+            --body-file "$RUNNER_TEMP/pull-request.md"
